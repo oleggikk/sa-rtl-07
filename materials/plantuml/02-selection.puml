@@ -1,0 +1,60 @@
+@startuml sq2
+hide footbox
+skinparam dpi 210
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 15
+skinparam defaultFontColor #000000
+skinparam defaultTextAlignment center
+skinparam sequenceMessageAlign center
+skinparam Padding 2
+skinparam BoxPadding 3
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #000000
+skinparam actorFontColor #000000
+skinparam databaseBackgroundColor #FFFFFF
+skinparam databaseBorderColor #000000
+skinparam databaseFontColor #000000
+skinparam sequence {
+  ArrowThickness 0.8
+  ArrowColor #000000
+  ArrowFontColor #000000
+  LifeLineBorderThickness 0.7
+  LifeLineBorderColor #000000
+  ParticipantBorderThickness 0.9
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #000000
+  ActorBorderColor #000000
+  ActorBackgroundColor #FFFFFF
+  ActorFontColor #000000
+  GroupBorderThickness 0.8
+  GroupBorderColor #000000
+  GroupBackgroundColor #FFFFFF
+  GroupFontColor #000000
+  GroupBodyFontColor #000000
+  GroupHeaderFontColor #000000
+  BoxFontColor #000000
+  GroupBodyFontSize 14
+  GroupHeaderFontSize 14
+}
+participant "Канал" as C
+participant "Сервис\nпредложений" as S
+database "БД\nпредложений" as D
+participant "Система\nкампаний" as R
+participant "Каталог\nи остатки" as K
+S -> D : Получить правила [синхр.]\nКанал
+D --> S : Правила, исключения и их версии
+S -> R : Получить активные кампании [синхр.]\nКанал, время расчета
+R --> S : Кампания, товары, условия, выгода, срок
+S -> K : Проверить товары [синхр.]\nКанал, список товаров
+K --> S : Категории, остатки, время проверки
+S -> S : Отсеять недопустимые варианты.\nОпределить лучший или\nпричину отсутствия предложения
+S -> D : Сохранить решение и событие\nодной транзакцией [синхр.]
+D --> S : ID решения
+S --> C : ID решения, версия корзины\nOFFER с условиями и сроком\nили NO_OFFER с причиной
+opt Получен NO_OFFER
+  C -> C : Закончить замер при обработке ответа
+end
+@enduml

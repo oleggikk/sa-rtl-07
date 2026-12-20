@@ -1,0 +1,50 @@
+@startuml events
+hide footbox
+skinparam dpi 210
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 15
+skinparam defaultFontColor #000000
+skinparam defaultTextAlignment center
+skinparam sequenceMessageAlign center
+skinparam Padding 2
+skinparam BoxPadding 3
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #000000
+skinparam actorFontColor #000000
+skinparam databaseBackgroundColor #FFFFFF
+skinparam databaseBorderColor #000000
+skinparam databaseFontColor #000000
+skinparam sequence {
+  ArrowThickness 0.8
+  ArrowColor #000000
+  ArrowFontColor #000000
+  LifeLineBorderThickness 0.7
+  LifeLineBorderColor #000000
+  ParticipantBorderThickness 0.9
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #000000
+  ActorBorderColor #000000
+  ActorBackgroundColor #FFFFFF
+  ActorFontColor #000000
+  GroupBorderThickness 0.8
+  GroupBorderColor #000000
+  GroupBackgroundColor #FFFFFF
+  GroupFontColor #000000
+  GroupBodyFontColor #000000
+  GroupHeaderFontColor #000000
+  BoxFontColor #000000
+  GroupBodyFontSize 14
+  GroupHeaderFontSize 14
+}
+database "БД\nпредложений" as D
+participant "Отправитель\nсобытий" as E
+participant "Аналитика" as A
+E -> D : Получить события к отправке [синхр.]
+D --> E : События и их ID
+E ->> A : Передать пакет [асинхр.]\nСобытия с ID
+A -->> E : Подтвердить прием пакета
+E -> D : Отметить доставку [синхр.]\nID событий
+@enduml
