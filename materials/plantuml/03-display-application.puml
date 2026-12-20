@@ -1,0 +1,73 @@
+@startuml sq3
+hide footbox
+skinparam dpi 210
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 15
+skinparam defaultFontColor #000000
+skinparam defaultTextAlignment center
+skinparam sequenceMessageAlign center
+skinparam Padding 2
+skinparam BoxPadding 3
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #000000
+skinparam actorFontColor #000000
+skinparam databaseBackgroundColor #FFFFFF
+skinparam databaseBorderColor #000000
+skinparam databaseFontColor #000000
+skinparam sequence {
+  ArrowThickness 0.8
+  ArrowColor #000000
+  ArrowFontColor #000000
+  LifeLineBorderThickness 0.7
+  LifeLineBorderColor #000000
+  ParticipantBorderThickness 0.9
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #000000
+  ActorBorderColor #000000
+  ActorBackgroundColor #FFFFFF
+  ActorFontColor #000000
+  GroupBorderThickness 0.8
+  GroupBorderColor #000000
+  GroupBackgroundColor #FFFFFF
+  GroupFontColor #000000
+  GroupBodyFontColor #000000
+  GroupHeaderFontColor #000000
+  BoxFontColor #000000
+  GroupBodyFontSize 14
+  GroupHeaderFontSize 14
+}
+actor "Покупатель" as U
+participant "Канал" as C
+participant "Система\nпродаж" as P
+participant "Каталог\nи остатки" as K
+participant "Сервис\nпредложений" as S
+break До показа истекли 3 с
+  C --> U : Продолжить\nпокупку
+  C ->> S : Таймаут [асинхр.]\nevent_id и исходный запрос
+end
+C -> C : Занять (channel, cart_id)\nатомарно, если OFFER годен\nи версия корзины совпала
+opt Место получено и срок показа еще не истек
+  C -> U : Показать до\ndeadline_at
+  C ->> S : displayed [асинхр.]
+  opt Открыта карточка
+    C ->> S : opened [асинхр.]
+    C -> K : Запросить остаток [синхр.]
+    K --> C : Остаток для карточки
+  end
+  alt Покупатель согласился
+    C ->> S : accepted [асинхр.]
+    opt Покупатель подтвердил заказ
+      C -> P : Применить [синхр.]\ncart_id + decision_id
+      P -> P : Для нового ключа сверить\nусловия, версию и срок.\nВыделить всё при наличии\nи записать итог атомарно
+      P --> C : Применено / причина отказа\nПри повторе прежний итог
+      C --> U : Результат
+    end
+  else Явный отказ
+    C ->> S : rejected [асинхр.]
+  else Нет ответа
+  end
+end
+@enduml

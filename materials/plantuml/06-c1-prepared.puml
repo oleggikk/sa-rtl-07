@@ -1,0 +1,68 @@
+@startuml
+!pragma layout elk
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 18
+skinparam defaultFontColor #000000
+skinparam arrowFontName Times New Roman
+skinparam arrowFontSize 16
+skinparam arrowFontColor #000000
+skinparam arrowColor #000000
+skinparam defaultTextAlignment center
+skinparam rectangle {
+  BackgroundColor white
+  BorderColor #000000
+  FontColor #000000
+  RoundCorner 8
+}
+skinparam package {
+  BackgroundColor white
+  BorderColor #000000
+  FontColor #000000
+  FontSize 17
+}
+skinparam actor {
+  BackgroundColor white
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam database {
+  BackgroundColor white
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam packageStyle rectangle
+skinparam packageTitleAlignment left
+skinparam nodesep 29
+skinparam ranksep 40
+skinparam dpi 160
+
+actor "Покупатель" as client
+rectangle "Приложение /\nинтернет-магазин" as app
+actor "Маркетинг" as marketing
+actor "Юридическая\nслужба" as legal
+actor "Поддержка" as support
+rectangle "**Персональные предложения**" as offers
+rectangle "CRM / Loyalty" as loyalty
+rectangle "Кампании" as campaigns
+rectangle "Каталог и остатки" as catalog
+rectangle "Аналитика" as analytics
+rectangle "Система продаж" as sales
+
+client -down-> app : корзина / действие
+app -down-> offers : sync: подбор\nasync: события
+marketing -down-> offers : manual:\nправила
+legal -down-> offers : manual:\nисключения
+support -down-> offers : manual: поиск\nрешения
+offers -down-> loyalty : sync: согласие,\nистория
+offers .down.> analytics : async: события
+app -down-> catalog : sync: остаток\nпри открытии
+app -down-> sales : sync: заказ,\nприменение
+app .down.> analytics : async: группа\nтеста
+
+campaigns .up.> offers : async / batch:\nакции и отмены
+offers -down-> catalog : sync: категория,\nостаток
+catalog .up.> offers : async / batch:\nассортимент
+offers -down-> campaigns : sync: статус\nакций
+@enduml

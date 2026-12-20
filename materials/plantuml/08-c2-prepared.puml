@@ -1,0 +1,75 @@
+@startuml
+!pragma layout elk
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 18
+skinparam defaultFontColor #000000
+skinparam arrowFontName Times New Roman
+skinparam arrowFontSize 16
+skinparam arrowFontColor #000000
+skinparam arrowColor #000000
+skinparam defaultTextAlignment center
+skinparam rectangle {
+  BackgroundColor white
+  BorderColor #000000
+  FontColor #000000
+  RoundCorner 8
+}
+skinparam package {
+  BackgroundColor white
+  BorderColor #000000
+  FontColor #000000
+  FontSize 17
+}
+skinparam actor {
+  BackgroundColor white
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam database {
+  BackgroundColor white
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam packageStyle rectangle
+skinparam packageTitleAlignment left
+skinparam nodesep 29
+skinparam ranksep 40
+skinparam dpi 160
+
+rectangle "Цифровой канал" as app
+actor "Маркетинг" as marketing
+actor "Юридическая\nслужба" as legal
+actor "Поддержка" as support
+rectangle "CRM / Loyalty" as loyalty
+rectangle "Кампании" as campaigns
+rectangle "Каталог и остатки" as catalog
+rectangle "Аналитика" as analytics
+
+package "Предложения" {
+  rectangle "Сервис предложений" as api
+  database "Операционная БД" as db
+  database "Витрина кандидатов" as shelf
+  rectangle "Сборщик витрины" as builder
+  rectangle "Отправитель событий" as sender
+  api -down-> db : SQL: правила, решения,\nсобытия к отправке
+  api -down-> shelf : sync: список,\nверсия, срок
+  sender -up-> db : SQL: чтение,\nотметка доставки
+  builder -up-> db : SQL: версия правил
+  builder -up-> shelf : batch: публикация,\nотзыв списка
+}
+
+app -down-> api : sync: подбор\nasync: события
+marketing -down-> api : manual:\nправила
+legal -down-> api : manual:\nисключения
+support -down-> api : manual: поиск\nрешения
+api -down-> loyalty : sync: согласие,\nистория
+api -down-> catalog : sync: категория,\nостаток
+app -down-> catalog : sync: остаток\nпри открытии
+sender .down.> analytics : async: события
+
+campaigns .up.> builder : async / batch:\nакции и отмены
+catalog .up.> builder : async / batch:\nассортимент
+api -down-> campaigns : sync: статус\nакций
+@enduml
