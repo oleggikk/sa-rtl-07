@@ -1,0 +1,104 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 15
+skinparam defaultFontColor #000000
+skinparam classFontColor #000000
+skinparam classAttributeFontColor #000000
+skinparam arrowFontColor #000000
+skinparam arrowColor #000000
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #000000
+skinparam classHeaderBackgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam roundcorner 0
+skinparam classBorderThickness 1
+skinparam arrowThickness 1
+skinparam shadowing false
+skinparam nodesep 115
+skinparam ranksep 30
+skinparam dpi 300
+hide circle
+hide empty members
+
+entity rule_version {
+  {field} rule_version_id : UUID [PK]
+  --
+  {field} rule_id : UUID
+  {field} version_no : INT
+  {field} set_revision : BIGINT
+  {field} enabled : BOOL
+  {field} campaign_id : TEXT
+  {field} mechanic : ENUM
+  {field} settings : JSONB
+  {field} valid_from : TIMESTAMPTZ
+  {field} valid_until : TIMESTAMPTZ
+  {field} published_by : TEXT
+  {field} published_at : TIMESTAMPTZ
+  --
+  {field} UQ (rule_id, version_no)
+}
+entity offer_request {
+  {field} request_id : UUID [PK]
+  --
+  {field} channel : TEXT
+  {field} selection_mode : ENUM
+  {field} cart_id : TEXT
+  {field} cart_version : INT
+  {field} customer_id : TEXT ?
+  {field} input_hash : CHAR(64)
+  {field} requested_at : TIMESTAMPTZ
+  {field} deadline_at : TIMESTAMPTZ
+}
+entity offer_decision {
+  {field} decision_id : UUID [PK]
+  --
+  {field} request_id : UUID [FK, UQ]
+  {field} rule_version_id : UUID ? [FK]
+  {field} result : ENUM
+  {field} offer_id : TEXT ?
+  {field} terms : JSONB ?
+  {field} reason_code : ENUM
+  {field} rules_revision : BIGINT ?
+  {field} exclusion_version : TEXT ? [FK]
+  {field} calculation_ms : INT
+  {field} decided_at : TIMESTAMPTZ
+  {field} expires_at : TIMESTAMPTZ ?
+}
+entity offer_event {
+  {field} event_id : UUID [PK]
+  --
+  {field} request_id : UUID [FK]
+  {field} decision_id : UUID ? [FK]
+  {field} type : ENUM
+  {field} occurred_at : TIMESTAMPTZ
+  {field} sent_at : TIMESTAMPTZ ?
+}
+entity decision_item {
+  {field} decision_id : UUID [PK, FK]
+  {field} product_id : TEXT [PK]
+  {field} item_role : ENUM [PK]
+  --
+  {field} quantity : INT
+  {field} available_qty : INT
+  {field} observed_at : TIMESTAMPTZ
+}
+entity exclusion_revision {
+  {field} code : TEXT [PK]
+  --
+  {field} published_at : TIMESTAMPTZ
+  {field} published_by : TEXT
+  {field} restrictions : JSONB
+}
+
+
+offer_request ||-down-o| offer_decision
+offer_request ||-right-o{ offer_event
+offer_decision |o-up-o{ offer_event
+offer_decision }o-right-o| rule_version
+offer_decision ||-down-o{ decision_item
+offer_decision }o-down-o| exclusion_revision
+rule_version -[hidden]up- offer_event
+rule_version -[hidden]down- exclusion_revision
+decision_item -[hidden]right- exclusion_revision
+@enduml
